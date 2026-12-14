@@ -1,0 +1,11 @@
+[
+    {
+        "run_id": "d2b8c80c-a0a3-4895-9162-b3f6539a13e1",
+        "load_timestamp": "2026-12-14T09:24:01.220284+00:00",
+        "source_name": "Elpriset Just Nu",
+        "file_name": "electricity_prices_SE3.json",
+        "row_count": 35136,
+        "status": "success",
+        "error_message": null
+    }
+]
