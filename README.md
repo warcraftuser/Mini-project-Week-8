@@ -71,7 +71,7 @@ The electricity-weather fact retains the original **15-minute granularity**. No 
 ## Dimensional model
 
 <p align="center">
-  <img src="docs/images/database_schema.webp" alt="Original fact and dimension relationship diagram" width="850">
+  <img src="docs/images/database_schema.png" alt="Original fact and dimension relationship diagram" width="850">
 </p>
 
 *Original schema sketch. The current notebook uses integer dimension keys, `fact_electricity_weather` instead of `fact_weather`, original interval prices instead of average prices, and charging costs in SEK instead of EUR. The table definitions below reflect the updated notebook.*
