@@ -1,0 +1,12 @@
+{
+    "zone": "SE2",
+    "electricity_rows": 35136,
+    "weather_rows": 8784,
+    "electricity_missing_values": 0,
+    "weather_missing_values": 0,
+    "electricity_duplicates": 0,
+    "weather_duplicates": 0,
+    "electricity_gaps": 0,
+    "weather_gaps": 0,
+    "validation_status": "passed"
+}
