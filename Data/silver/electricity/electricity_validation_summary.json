@@ -1,0 +1,10 @@
+{
+    "original_rows": 35136,
+    "accepted_rows": 12020,
+    "rejected_rows": 0,
+    "missing_or_invalid_numeric_values": 0,
+    "invalid_timestamps": 0,
+    "invalid_intervals": 0,
+    "invalid_interval_duration": 0,
+    "duplicate_rows": 0
+}
