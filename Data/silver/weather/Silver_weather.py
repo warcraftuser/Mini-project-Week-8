@@ -18,13 +18,13 @@ df_silver["time"] = pd.to_datetime(
 )
 
 # Convert weather columns to numeric values
-weather_columns = [
+numeric_columns = [
     "temperature_2m",
     "precipitation",
     "wind_speed_100m"
 ]
 
-for column in weather_columns:
+for column in numeric_columns:
     df_silver[column] = pd.to_numeric(
         df_silver[column], errors="coerce"
     )
@@ -49,10 +49,12 @@ weather_columns = [
 # Create a column for rejection reasons
 reasons = pd.Series("", index=df_silver.index)
 
+
 def add_reason(mask, reason):
     reasons.loc[mask] = reasons.loc[mask].apply(
         lambda current: f"{current}; {reason}" if current else reason
     )
+
 
 # Check for invalid timestamps
 add_reason(
@@ -94,6 +96,33 @@ silver = df_silver[df_silver["reject_reason"] == ""].copy()
 # Remove rejection reason from accepted data
 silver = silver.drop(columns=["reject_reason"])
 
+# Count accepted rows before night filtering
+accepted_before_filtering = len(silver)
+
+# Convert UTC timestamps to Swedish local time
+# Europe/Stockholm automatically handles summer and winter time
+silver["timestamp_local"] = (
+    silver["timestamp_utc"].dt.tz_convert("Europe/Stockholm")
+)
+
+# Filter data between December 1, 2025 and November 30, 2026
+silver = silver[
+    silver["timestamp_local"].between(
+        "2025-12-01 22:00:00",
+        "2026-11-30 23:59:59"
+    )
+].copy()
+# Extract local hour
+local_hour = silver["timestamp_local"].dt.hour
+
+# Keep only data between 22:00 and 06:00 inclusive
+night_mask = (
+    (local_hour >= 22)
+    | (local_hour <= 6)
+)
+
+silver = silver[night_mask].copy()
+
 # Save Silver data
 silver.to_parquet("weather_stockholm_silver.parquet", index=False)
 
@@ -103,7 +132,8 @@ rejected.to_csv("weather_stockholm_rejected.csv", index=False)
 # Create validation summary
 summary = {
     "original_rows": len(df_silver),
-    "accepted_rows": len(silver),
+    "accepted_rows_before_night_filter": accepted_before_filtering,
+    "night_rows": len(silver),
     "rejected_rows": len(rejected),
     "missing_or_invalid_weather_values": int(
         df_silver[weather_columns].isna().any(axis=1).sum()
@@ -127,9 +157,9 @@ with open("weather_validation_summary.json", "w", encoding="utf-8") as file:
 # Print validation results
 print("\nSilver validation results")
 print("Original rows:", len(df_silver))
-print("Accepted rows:", len(silver))
+print("Accepted before night filtering:", accepted_before_filtering)
+print("Rows after night filtering:", len(silver))
 print("Rejected rows:", len(rejected))
-print("Total rows:", len(silver) + len(rejected))
 
 print("\nValidation summary:")
 print(summary)
@@ -137,3 +167,7 @@ print(summary)
 # Check the updated column names
 print("\nUpdated column names:")
 print(silver.columns.tolist())
+
+# Check retained local hours
+print("\nUnique local hours:")
+print(sorted(silver["timestamp_local"].dt.hour.unique()))

@@ -1,6 +1,7 @@
 {
     "original_rows": 8784,
-    "accepted_rows": 8784,
+    "accepted_rows_before_night_filter": 8784,
+    "night_rows": 3278,
     "rejected_rows": 0,
     "missing_or_invalid_weather_values": 0,
     "invalid_timestamps": 0,

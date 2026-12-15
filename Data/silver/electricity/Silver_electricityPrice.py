@@ -108,6 +108,31 @@ silver = df_silver[df_silver["reject_reason"] == ""].copy()
 # Remove rejection reason from accepted data
 silver = silver.drop(columns=["reject_reason"])
 
+silver["timestamp_local"] = (
+    silver["timestamp_utc"].dt.tz_convert("Europe/Stockholm")
+)
+
+# Filter data from December 1, 2025 (local Swedish time)
+silver = silver[
+    silver["timestamp_local"].between(
+        "2025-12-01 22:00:00",
+        "2026-11-30 23:59:59"
+    )
+].copy()
+# Extracting local hour and minute
+local_hour = silver["timestamp_local"].dt.hour
+local_minute = silver["timestamp_local"].dt.minute
+
+# Keeping only the data between 22:00 and 06:00 inclusive
+night_mask = (
+    (local_hour >= 22)
+    | (local_hour < 6)
+    | ((local_hour == 6) & (local_minute == 0))
+)
+silver = silver[night_mask].copy()
+print("\nRows after night filtering:", len(silver))
+print("Local timestamp column:", silver["timestamp_local"].head())
+print("Unique local hours:", sorted(silver["timestamp_local"].dt.hour.unique()))
 # Save Silver data
 silver.to_parquet("electricity_prices_SE3_silver.parquet", index=False)
 
