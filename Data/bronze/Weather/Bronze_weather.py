@@ -40,6 +40,7 @@ params = {
     "start_date": start_date,
     "end_date": end_date,
     "hourly": ",".join(hourly_variables),
+    "wind_speed_unit": "ms",
     "timezone": "UTC"
 }
 
@@ -59,7 +60,7 @@ try:
     # Count the hourly records
     row_count = len(raw_data["hourly"]["time"])
 
-    # Save the downloaded data in a JSON file
+    # Save the downloaded data as JSON
     with open(file_name, "w", encoding="utf-8") as file:
         json.dump(raw_data, file, ensure_ascii=False, indent=4)
 
@@ -85,13 +86,12 @@ finally:
         with open("weather_load_log.json", "r", encoding="utf-8") as file:
             logs = json.load(file)
     except FileNotFoundError:
-        # Create an empty list if no log file exists
         logs = []
 
     # Add the current run to the log
     logs.append(log_entry)
 
-    # Save all runs in the log file
+    # Save all runs to the log file
     with open("weather_load_log.json", "w", encoding="utf-8") as file:
         json.dump(logs, file, ensure_ascii=False, indent=4)
 

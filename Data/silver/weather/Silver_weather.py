@@ -183,3 +183,8 @@ print(sorted(silver["timestamp_local"].dt.hour.unique()))
 print("\nMetadata columns:")
 print(silver[["city", "zone", "source_url", "load_timestamp", "run_id"]].head()
 )
+
+
+
+
+print(df_silver["wind_speed_100m_ms"].describe())
