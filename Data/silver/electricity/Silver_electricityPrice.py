@@ -124,7 +124,7 @@ silver["timestamp_local"] = (
 silver = silver[
     silver["timestamp_local"].between(
         "2025-12-01 22:00:00",
-        "2026-11-30 23:59:59"
+        "2026-12-01 06:00:00"
     )
 ].copy()
 
@@ -136,7 +136,6 @@ local_minute = silver["timestamp_local"].dt.minute
 night_mask = (
     (local_hour >= 22)
     | (local_hour < 6)
-    | ((local_hour == 6) & (local_minute == 0))
 )
 
 silver = silver[night_mask].copy()

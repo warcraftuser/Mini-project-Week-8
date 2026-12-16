@@ -14,6 +14,7 @@ df_silver = df.copy()
 
 # Add location and source metadata
 df_silver["city"] = "Stockholm"
+df_silver["zone"] = "SE3"
 df_silver["source_url"] = "https://api.open-meteo.com/v1/forecast"
 df_silver["load_timestamp"] = pd.Timestamp.now(tz="UTC")
 df_silver["run_id"] = "silver_" + pd.Timestamp.now(tz="UTC").strftime("%Y%m%d_%H%M%S")
@@ -112,7 +113,7 @@ silver["timestamp_local"] = (
 silver = silver[
     silver["timestamp_local"].between(
         "2025-12-01 22:00:00",
-        "2026-11-30 23:59:59"
+        "2026-12-01 06:00:00"
     )
 ].copy()
 
@@ -122,7 +123,7 @@ local_hour = silver["timestamp_local"].dt.hour
 # Keep only data between 22:00 and 06:00 inclusive
 night_mask = (
     (local_hour >= 22)
-    | (local_hour <= 6)
+    | (local_hour < 6)
 )
 
 silver = silver[night_mask].copy()
@@ -180,5 +181,5 @@ print(sorted(silver["timestamp_local"].dt.hour.unique()))
 
 # Check metadata columns
 print("\nMetadata columns:")
-print(silver[["city", "source_url", "load_timestamp", "run_id"]].head()
+print(silver[["city", "zone", "source_url", "load_timestamp", "run_id"]].head()
 )
