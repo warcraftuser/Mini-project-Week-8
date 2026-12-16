@@ -7,5 +7,14 @@
         "row_count": 8784,
         "status": "success",
         "error_message": null
+    },
+    {
+        "run_id": "56324c03-4b96-4eec-9bdf-84c2a3a05f27",
+        "load_timestamp": "2026-12-16T12:43:31.810712+00:00",
+        "source_name": "Open-Meteo Archive API",
+        "file_name": "weather_stockholm.json",
+        "row_count": 8784,
+        "status": "success",
+        "error_message": null
     }
 ]
