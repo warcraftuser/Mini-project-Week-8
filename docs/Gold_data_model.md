@@ -1,63 +1,91 @@
 # Gold Data Model
 
-## 1. Gold Table Grain
+## 1. Overview
 
-Our Gold table contains one row for each electricity price recorded every 15 minutes.
+In the Gold layer, we have brought together our electricity price data and weather data in a structured way that makes it easier to analyse.
 
-We also include weather data from Stockholm in the same table. Since weather data is recorded once every hour, the same weather information is linked to four electricity price records.
+Our project covers three cities: Stockholm, Malmö and Sundsvall.
 
-To connect the two datasets, we created a common column called "hour_utc". This allows us to match electricity prices with the correct hourly weather observation.
+We have created a data model with two fact tables and three shared dimension tables. This structure makes it easier to analyse the data and use it in Power BI.
 
-We did not calculate any averages or aggregate the data because we wanted to keep the original 15 minute electricity price data, it will give us more detailed information. The original 15-minute electricity price records are kept in the Gold table.
+## 2. Fact Tables
 
-By keeping the original data, we don´t lose any detail.
+Our Gold layer contains two fact tables.
 
+### FactElectricity
 
-## 2. Gold Table Columns
+FactElectricity contains electricity prices from Stockholm, Malmö and Sundsvall.
 
-Our Gold table contains the following columns:
+Each row represents one electricity price interval of 15 minutes for a specific city.
 
-| COLUMN | ---> |Description|
-price_sek_kwh ---> Electricity price in SEK per kWh
-price_eur_kwh ---> Electricity price in EUR per kWh
-exhange_rate --> Exchange rate used for electricity price
+### FactWeather
 
-timestamp_utc --> start time of the electricity price intervall in UTC 
+FactWeather contains hourly weather data from all three cities.
 
-end_timestamp_utc --> End time of the electricity price interval in UTC.
+Each row represents one hourly weather observation for a specific city. The table includes measurements such as temperature, precipitation and wind speed.
 
-timestamp_local --> Local Swedish time for the electricity price interval.
+## 3. Fact Table Grain
 
-hour_utc ---> Common hourly key used to join electricity and weather data.
+The grain describes what each row in a fact table represents.
 
-temperature_c -->Temperature in Stockholm in degrees Celsius.
+FactElectricity: One row for each 15-minute electricity price interval and city.
 
-precipitation-->Amount of precipitation in Stockholm.
+FactWeather: One row for each hourly weather observation and city.
 
-wind_speed_100m_ms --->Wind speed at 100 metres, measured in metres per second.
+We have kept the original level of detail in both tables. This means that electricity prices remain at 15-minute intervals, while weather data remains hourly.
 
-city --->City where the weather data was collected (Stockholm).
+## 4. Dimension Tables
 
+Our data model contains three shared dimension tables.
 
-# DATA INTEGRATION
-## 3. Data Integration
+### DimDate
 
-We combined the electricity and weather datasets using a left join in Pandas.
+DimDate contains date information such as year, month, quarter and weekday. It allows us to analyse and compare data across different dates and periods.
 
-The electricity data was used as the main dataset because it contains more detailed information, with one record every 15 minutes.
+### DimTime
 
-We created a common key called "hour_utc" to match each electricity price with the corresponding hourly weather observation.
+DimTime contains time information such as hour and minute. It is useful when analysing electricity prices at 15-minute intervals and comparing them with hourly weather data.
 
-We used a left join to keep all electricity price records and add the matching weather information.
+### DimZone
 
-After the merge, the Gold table contained 12,020 rows. We also checked for missing weather values and found none.
+DimZone contains information about the three cities: Stockholm, Malmö and Sundsvall. It allows us to compare electricity prices and weather conditions between different locations.
 
-## 4. Aggregation and Data Granularity
+## 5. Data Integration
 
-We decided not to aggregate the data in the Gold layer.
+We have combined electricity price data and weather data from all three cities in our Gold layer.
 
-Electricity prices are recorded every 15 minutes, while weather data is recorded every hour. We wanted to keep the original electricity price intervals instead of calculating hourly averages.
+The fact tables are connected through the shared dimensions DimDate, DimTime and DimZone.
 
-This gives us more detailed data and allows us to analyse price changes during the night.
+Since electricity prices are recorded every 15 minutes and weather data every hour, one hourly weather observation can be linked to several electricity price intervals.
 
-If needed, we can calculate hourly or daily averages later in Power BI without losing the original data.
+We use UTC timestamps when matching the datasets to avoid problems caused by daylight saving time.
+
+## 6. Aggregation
+
+We have kept the original data without aggregating it in the Gold layer.
+
+Electricity prices remain at 15-minute intervals, while weather measurements remain hourly.
+
+This allows us to keep the original level of detail and calculate hourly or daily averages in Power BI when needed.
+
+## 7. Keys and Relationships
+
+We use keys to connect the fact tables to the shared dimensions.
+
+DimDate --> provides the date key.
+DimTime --> provides the time key.
+DimZone --> provides the Zone key.
+
+Both fact tables use these keys to connect to the dimensions. This allows us to analyse electricity prices and weather data using the same dates, times and locations.
+
+## 8. Final Data Model
+
+Our final Gold model consists of two fact tables and three shared dimension tables.
+
+Fact tables: FactElectricity, FactWeather
+
+Dimension tables: DimDate, DimTime, DimZone
+
+Both fact tables share the same dimensions. This structure is called a fact constellation schema.
+
+The model gives us a clear way to analyse electricity prices and weather conditions across Stockholm, Malmö and Sundsvall, using different dates and times in Power BI.

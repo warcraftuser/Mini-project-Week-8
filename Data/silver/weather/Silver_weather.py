@@ -12,6 +12,12 @@ df = pd.DataFrame(raw_data["hourly"])
 # Create a copy so Bronze stays unchanged
 df_silver = df.copy()
 
+# Add location and source metadata
+df_silver["city"] = "Stockholm"
+df_silver["source_url"] = "https://api.open-meteo.com/v1/forecast"
+df_silver["load_timestamp"] = pd.Timestamp.now(tz="UTC")
+df_silver["run_id"] = "silver_" + pd.Timestamp.now(tz="UTC").strftime("%Y%m%d_%H%M%S")
+
 # Convert the time column to UTC datetime
 df_silver["time"] = pd.to_datetime(
     df_silver["time"], errors="coerce", utc=True
@@ -28,9 +34,6 @@ for column in numeric_columns:
     df_silver[column] = pd.to_numeric(
         df_silver[column], errors="coerce"
     )
-
-# Add Stockholm as a location column
-df_silver["city"] = "Stockholm"
 
 # Rename columns
 df_silver = df_silver.rename(columns={
@@ -112,6 +115,7 @@ silver = silver[
         "2026-11-30 23:59:59"
     )
 ].copy()
+
 # Extract local hour
 local_hour = silver["timestamp_local"].dt.hour
 
@@ -122,6 +126,8 @@ night_mask = (
 )
 
 silver = silver[night_mask].copy()
+
+print("\nRows after night filtering:", len(silver))
 
 # Save Silver data
 silver.to_parquet("weather_stockholm_silver.parquet", index=False)
@@ -171,3 +177,8 @@ print(silver.columns.tolist())
 # Check retained local hours
 print("\nUnique local hours:")
 print(sorted(silver["timestamp_local"].dt.hour.unique()))
+
+# Check metadata columns
+print("\nMetadata columns:")
+print(silver[["city", "source_url", "load_timestamp", "run_id"]].head()
+)

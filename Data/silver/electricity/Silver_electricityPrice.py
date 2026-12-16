@@ -8,9 +8,16 @@ with open("../../bronze/electricity/electricity_prices_SE3.json", "r", encoding=
 
 # Create a DataFrame
 df = pd.DataFrame(raw_data)
-
-# Create a copy so Bronze stays unchanged
+print("Bronze columns:", df.columns.tolist())
+#  Copy so Bronze stays unchanged
 df_silver = df.copy()
+
+# Add location and source metadata
+df_silver["city"] = "Stockholm"
+df_silver["zone"] = "SE3"
+df_silver["source_url"] = "https://www.elprisetjustnu.se/"
+df_silver["load_timestamp"] = pd.Timestamp.now(tz="UTC")
+df_silver["run_id"] = "silver_" + pd.Timestamp.now(tz="UTC").strftime("%Y%m%d_%H%M%S")
 
 # Convert price and exchange rate columns to numeric values
 numeric_columns = [
@@ -108,31 +115,36 @@ silver = df_silver[df_silver["reject_reason"] == ""].copy()
 # Remove rejection reason from accepted data
 silver = silver.drop(columns=["reject_reason"])
 
+# Convert UTC timestamps to Swedish local time
 silver["timestamp_local"] = (
     silver["timestamp_utc"].dt.tz_convert("Europe/Stockholm")
 )
 
-# Filter data from December 1, 2025 (local Swedish time)
+# Filter data from December 1, 2025 to November 30, 2026
 silver = silver[
     silver["timestamp_local"].between(
         "2025-12-01 22:00:00",
         "2026-11-30 23:59:59"
     )
 ].copy()
-# Extracting local hour and minute
+
+# Extract local hour and minute
 local_hour = silver["timestamp_local"].dt.hour
 local_minute = silver["timestamp_local"].dt.minute
 
-# Keeping only the data between 22:00 and 06:00 inclusive
+# Keep data between 22:00 and 06:00 inclusive
 night_mask = (
     (local_hour >= 22)
     | (local_hour < 6)
     | ((local_hour == 6) & (local_minute == 0))
 )
+
 silver = silver[night_mask].copy()
+
 print("\nRows after night filtering:", len(silver))
 print("Local timestamp column:", silver["timestamp_local"].head())
 print("Unique local hours:", sorted(silver["timestamp_local"].dt.hour.unique()))
+
 # Save Silver data
 silver.to_parquet("electricity_prices_SE3_silver.parquet", index=False)
 
@@ -173,3 +185,8 @@ print(summary)
 # Check the updated column names
 print("\nUpdated column names:")
 print(silver.columns.tolist())
+
+
+
+print("\nMetadata columns:")
+print(silver[["city", "zone", "source_url", "load_timestamp", "run_id"]].head())
